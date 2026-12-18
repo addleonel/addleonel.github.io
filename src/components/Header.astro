@@ -2,7 +2,7 @@
 import '../styles/components/header.scss';
 import ThemeToggle from './ThemeToggle.astro';
 import LanguageSwitcher from './LanguageSwitcher.astro';
-import { getLocaleFromPath, t } from '../i18n/utils';
+import { getLocaleFromPath, localizedPath, t } from '../i18n/utils';
 
 interface Props {
 	currentPath: string;
@@ -13,12 +13,13 @@ const locale = getLocaleFromPath(currentPath);
 const tr = t(locale);
 const prefix = locale === 'en' ? '' : '/es';
 
+const es = locale === 'es';
 const links = [
-	{ href: `${prefix}/`, label: tr.nav.home },
-	{ href: `${prefix}/posts/`, label: tr.nav.posts },
-	{ href: `${prefix}/projects/`, label: tr.nav.projects },
-	{ href: `${prefix}/about/`, label: tr.nav.about },
-	{ href: `${prefix}/contact/`, label: tr.nav.contact },
+	{ href: `${prefix}/`, label: tr.nav.home, desc: es ? 'Punto de partida' : 'Start here' },
+	{ href: `${prefix}/posts/`, label: tr.nav.posts, desc: es ? 'Notas de ingeniería de IA' : 'Notes on AI engineering' },
+	{ href: `${prefix}/projects/`, label: tr.nav.projects, desc: es ? 'Lo que he construido' : "Things I've built" },
+	{ href: `${prefix}/about/`, label: tr.nav.about, desc: es ? 'CV y trayectoria' : 'CV & background' },
+	{ href: `${prefix}/contact/`, label: tr.nav.contact, desc: es ? 'Hablemos' : "Let's talk" },
 ];
 
 // The top bar keeps the home link on the brand mark; the menu panel lists every page
@@ -33,6 +34,18 @@ const socials = [
 
 const menuLabel = locale === 'es' ? 'Menú' : 'Menu';
 const navigationLabel = locale === 'es' ? 'Navegación' : 'Navigation';
+const indexLabel = es ? 'Índice' : 'Index';
+const currentLabel = es ? '● Estás aquí' : '● You are here';
+const closeLabel = es ? 'Cerrar menú' : 'Close menu';
+const themeOptions = [
+	{ value: 'light', label: es ? 'Claro' : 'Light' },
+	{ value: 'dark', label: es ? 'Oscuro' : 'Dark' },
+	{ value: 'system', label: es ? 'Sistema' : 'System' },
+];
+const langOptions = (['en', 'es'] as const).map((code) => ({
+	code,
+	href: localizedPath(currentPath, code),
+}));
 
 function isActive(linkHref: string, current: string): boolean {
 	if (linkHref === '/' || linkHref === '/es/') {
@@ -44,11 +57,14 @@ function isActive(linkHref: string, current: string): boolean {
 
 <header id="mainNav" class="site-header">
 	<a class="brand" href={`${prefix}/`} aria-label="Leunel Aquino — home">
-		<span class="brand__prompt" aria-hidden="true">&gt;</span>
-		<span class="brand__name">leunel</span>
-		<span class="brand__suffix" aria-hidden="true">/aquino</span>
-		<span class="brand__caret" aria-hidden="true"></span>
-		<img class="brand__logo" src="/favicon.svg" alt="" width="30" height="30" />
+		<!-- Just the cube: the name already headlines the hero -->
+		<span class="brand__cube" aria-hidden="true">
+			<span class="brand__cube-body">
+				{['top', 'bottom', 'front', 'back', 'left', 'right'].map((face) => (
+					<span class={`brand__face brand__face--${face}`}></span>
+				))}
+			</span>
+		</span>
 	</a>
 	<nav class="site-header__nav" aria-label={navigationLabel}>
 		<ul>
@@ -67,62 +83,105 @@ function isActive(linkHref: string, current: string): boolean {
 	</div>
 </header>
 
-<button class="menu-fab" type="button" aria-label={menuLabel} aria-expanded="false" aria-controls="menu-panel">
-	<!-- 3×3 dots (the cube's front face); the diagonals become an X when open -->
-	<span class="menu-fab__grid" aria-hidden="true">
-		{Array.from({ length: 9 }, (_, i) => (
-			<span
-				class:list={['menu-fab__dot', { 'menu-fab__dot--diag': i % 2 === 0 }]}
-				style={`--x:${(i % 3) - 1};--y:${Math.floor(i / 3) - 1}`}
-			></span>
-		))}
+<button
+	class="menu-fab"
+	type="button"
+	aria-label={menuLabel}
+	aria-expanded="false"
+	aria-controls="menu-panel"
+	data-label-open={menuLabel}
+	data-label-close={closeLabel}
+>
+	<!-- Two hairlines of uneven length; they cross into an X when the index opens -->
+	<span class="menu-fab__icon" aria-hidden="true">
+		<span class="menu-fab__bar"></span>
+		<span class="menu-fab__bar"></span>
 	</span>
 </button>
 
-<div class="menu-backdrop" aria-hidden="true"></div>
-<aside id="menu-panel" class="menu-panel" aria-label={navigationLabel} aria-hidden="true">
-	<div class="menu-panel__inner">
-		<p class="menu-panel__label">{navigationLabel}</p>
-		<ul class="menu-panel__links">
-			{links.map((link) => (
-				<li>
-					<a class:list={['menu-panel__link', { active: isActive(link.href, currentPath) }]} href={link.href} tabindex="-1">
-						{link.label}
-					</a>
-				</li>
-			))}
-		</ul>
-		<div class="menu-panel__socials">
-			<p class="menu-panel__label">Socials</p>
-			<ul>
+<!-- Full-screen index in the site's own theme; the links read like a table of contents -->
+<nav id="menu-panel" class="menu-index" aria-label={navigationLabel} aria-hidden="true" inert>
+	<div class="menu-index__inner">
+		<div class="menu-index__top">
+			<span class="menu-index__tag">{indexLabel}</span>
+			<span class="menu-index__count">({String(links.length).padStart(2, '0')})</span>
+			<div class="menu-index__controls">
+				<div class="menu-index__segment" role="group" aria-label={es ? 'Tema' : 'Theme'} data-theme-segment>
+					{themeOptions.map((o) => (
+						<button type="button" class="menu-index__opt" data-theme-value={o.value} aria-pressed="false">
+							{o.label}
+						</button>
+					))}
+				</div>
+				<div class="menu-index__segment" role="group" aria-label={es ? 'Idioma' : 'Language'}>
+					{langOptions.map((o) => (
+						<a
+							class:list={['menu-index__opt', { active: o.code === locale }]}
+							href={o.href}
+							hreflang={o.code}
+							aria-current={o.code === locale ? 'true' : undefined}
+						>
+							{o.code.toUpperCase()}
+						</a>
+					))}
+				</div>
+			</div>
+		</div>
+		<ol class="menu-index__list">
+			{links.map((link, i) => {
+				const active = isActive(link.href, currentPath);
+				return (
+					<li class="menu-index__item" style={`--i:${i}`}>
+						<a
+							class:list={['menu-index__link', { active }]}
+							href={link.href}
+							tabindex="-1"
+							aria-current={active ? 'page' : undefined}
+						>
+							<span class="menu-index__num">{String(i + 1).padStart(2, '0')}</span>
+							<span class="menu-index__label">{link.label}</span>
+							<span class="menu-index__desc">{active ? currentLabel : link.desc}</span>
+							<span class="menu-index__arrow" aria-hidden="true">&#8599;</span>
+						</a>
+					</li>
+				);
+			})}
+		</ol>
+		<div class="menu-index__bottom" style={`--i:${links.length}`}>
+			<span class="menu-index__tag">Socials</span>
+			<ul class="menu-index__socials">
 				{socials.map((s) => (
 					<li><a href={s.href} target="_blank" rel="noopener noreferrer" tabindex="-1">{s.name}</a></li>
 				))}
 			</ul>
 		</div>
 	</div>
-</aside>
+</nav>
 
 <script>
 	const fab = document.querySelector<HTMLButtonElement>('.menu-fab');
 	const panel = document.getElementById('menu-panel');
-	const backdrop = document.querySelector('.menu-backdrop');
 	const header = document.getElementById('mainNav');
 
 	if (fab && panel && header) {
-		const panelLinks = panel.querySelectorAll<HTMLAnchorElement>('a');
+		const panelLinks = panel.querySelectorAll<HTMLAnchorElement>('.menu-index__link, .menu-index__socials a');
+		const root = document.documentElement;
 
 		const setOpen = (open: boolean) => {
-			document.documentElement.classList.toggle('menu-open', open);
+			root.classList.toggle('menu-open', open);
 			fab.setAttribute('aria-expanded', String(open));
+			fab.setAttribute('aria-label', (open ? fab.dataset.labelClose : fab.dataset.labelOpen) ?? '');
 			panel.setAttribute('aria-hidden', String(!open));
+			panel.inert = !open;
 			panelLinks.forEach((a) => (a.tabIndex = open ? 0 : -1));
+			if (open) root.classList.remove('header-hidden');
 		};
 
 		fab.addEventListener('click', () => {
 			setOpen(!document.documentElement.classList.contains('menu-open'));
 		});
-		backdrop?.addEventListener('click', () => setOpen(false));
+		// Following a link to the page you're on just closes the index
+		panelLinks.forEach((a) => a.addEventListener('click', () => setOpen(false)));
 		document.addEventListener('keydown', (e) => {
 			if (e.key === 'Escape') setOpen(false);
 		});
@@ -132,5 +191,30 @@ function isActive(linkHref: string, current: string): boolean {
 			document.documentElement.classList.toggle('header-away', !entry.isIntersecting);
 		});
 		io.observe(header);
+
+		// Mobile: the compact top bar slides away while reading down the page and
+		// comes back as soon as you scroll up
+		const mobile = window.matchMedia('(max-width: 768px)');
+		let lastY = window.scrollY;
+		let ticking = false;
+		const onScroll = () => {
+			ticking = false;
+			const y = window.scrollY;
+			const hide = mobile.matches && y > 80 && y > lastY && !root.classList.contains('menu-open');
+			if (Math.abs(y - lastY) > 4) {
+				root.classList.toggle('header-hidden', hide);
+				lastY = y;
+			}
+		};
+		window.addEventListener(
+			'scroll',
+			() => {
+				if (!ticking) {
+					ticking = true;
+					requestAnimationFrame(onScroll);
+				}
+			},
+			{ passive: true }
+		);
 	}
 </script>
