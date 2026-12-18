@@ -12,7 +12,7 @@
 	flex-shrink: 0;
 	width: 100%;
 	overflow: hidden;
-	padding: var(--section-gap) var(--gutter) 0;
+	padding: var(--section-gap) var(--gutter) clamp(2.5rem, 5vw, 4rem);
 	background: var(--footer-bg);
 	color: var(--fg);
 
@@ -112,9 +112,6 @@
 
 /* ── Meta row ───────────────────────────────────────────────────────── */
 .footer__bottom {
-	// Sits above the wordmark, whose tall glyphs overflow upward into this row
-	position: relative;
-	z-index: 1;
 	display: flex;
 	justify-content: space-between;
 	align-items: flex-end;
@@ -155,47 +152,6 @@
 		width: 14px;
 		height: 14px;
 	}
-}
-
-/* ── Wordmark: ghost type that a cursor spotlight fills in ──────────── */
-.footer__wordmark {
-	--spot-x: 50%;
-	--spot-y: 50%;
-	position: relative;
-	margin: clamp(1.5rem, 3vw, 2.5rem) calc(var(--gutter) * -0.15) 0;
-	// Scales with the viewport, but stops growing past the page column
-	font-size: clamp(6rem, 33vw, calc(var(--page-max) * 0.33));
-	line-height: 0.8;
-	letter-spacing: var(--tracking-display);
-	white-space: nowrap;
-	user-select: none;
-	// Let the baseline sink below the page edge
-	margin-bottom: -0.12em;
-
-	span {
-		display: block;
-		// The glyphs overflow the tight line box; never let them swallow clicks
-		pointer-events: none;
-	}
-}
-
-.footer__wordmark-outline {
-	// A ghost fill instead of a stroke: the variable font's overlapping contours show through strokes
-	color: rgba(255, 255, 255, 0.07);
-}
-
-.footer__wordmark-fill {
-	position: absolute;
-	inset: 0;
-	color: #ffffff;
-	-webkit-mask-image: radial-gradient(circle 9rem at var(--spot-x) var(--spot-y), #000 0%, rgba(0, 0, 0, 0.6) 45%, transparent 100%);
-	mask-image: radial-gradient(circle 9rem at var(--spot-x) var(--spot-y), #000 0%, rgba(0, 0, 0, 0.6) 45%, transparent 100%);
-	opacity: 0;
-	transition: opacity 0.4s ease;
-}
-
-.footer__wordmark.is-lit .footer__wordmark-fill {
-	opacity: 1;
 }
 
 @media (max-width: 640px) {
