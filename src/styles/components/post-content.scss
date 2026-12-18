@@ -30,6 +30,8 @@
 
 	h2,
 	h3 {
+		// Land below the sticky mobile header when jumping from the index
+		scroll-margin-top: 5rem;
 		margin-top: 3.5rem;
 		margin-bottom: 1rem;
 	}

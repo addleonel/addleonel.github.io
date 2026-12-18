@@ -1,0 +1,100 @@
+@use '../global' as *;
+
+/* ── Back to top: a round glass button in the bottom-right corner. The
+   ring traces reading progress; it slides in once you've scrolled. ── */
+.back-to-top {
+	--size: clamp(3.25rem, 5vw, 3.75rem);
+	--progress: 0;
+	position: fixed;
+	right: var(--gutter);
+	bottom: clamp(1rem, 3vw, 2rem);
+	z-index: 150;
+	display: grid;
+	place-items: center;
+	width: var(--size);
+	aspect-ratio: 1;
+	border: none;
+	border-radius: 50%;
+	background: var(--bg-glass);
+	-webkit-backdrop-filter: blur(10px);
+	backdrop-filter: blur(10px);
+	color: var(--fg);
+	cursor: pointer;
+	opacity: 0;
+	visibility: hidden;
+	transform: translateY(1rem);
+	transition:
+		opacity 0.3s ease,
+		transform 0.4s cubic-bezier(0.2, 0.9, 0.25, 1),
+		visibility 0.3s,
+		background-color 0.3s ease,
+		color 0.3s ease;
+
+	&.is-visible {
+		opacity: 1;
+		visibility: visible;
+		transform: none;
+	}
+
+	&:hover {
+		background: var(--accent);
+		color: #ffffff;
+
+		.back-to-top__arrow {
+			transform: translateY(-3px);
+		}
+
+		.back-to-top__progress {
+			stroke: #ffffff;
+		}
+	}
+
+	&:active {
+		transform: scale(0.94);
+	}
+}
+
+.back-to-top__ring {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	// Start the ring at 12 o'clock
+	transform: rotate(-90deg);
+
+	circle {
+		fill: none;
+		stroke-width: 1.5;
+	}
+}
+
+.back-to-top__track {
+	stroke: var(--border-strong);
+}
+
+.back-to-top__progress {
+	stroke: var(--accent);
+	stroke-linecap: round;
+	stroke-dasharray: var(--ring);
+	stroke-dashoffset: calc(var(--ring) * (1 - var(--progress)));
+	transition: stroke 0.3s ease;
+}
+
+.back-to-top__arrow {
+	font-size: 1.15rem;
+	line-height: 1;
+	transition: transform 0.3s cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+
+@media (max-width: 768px) {
+	.back-to-top {
+		--size: 44px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.back-to-top,
+	.back-to-top__arrow {
+		transition: none;
+	}
+}

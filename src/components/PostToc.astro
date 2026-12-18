@@ -1,0 +1,90 @@
+---
+import type { MarkdownHeading } from 'astro';
+import type { Locale } from '../i18n/utils';
+import '../styles/components/post-toc.scss';
+
+interface Props {
+	headings: MarkdownHeading[];
+	locale: Locale;
+}
+
+const { headings, locale } = Astro.props;
+// Sections and their subsections only; the post title is the page's h1
+const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const label = locale === 'es' ? 'Contenido' : 'Contents';
+---
+
+{items.length > 0 && (
+	<nav class="post-toc" aria-label={label} data-post-toc>
+		<!-- Wide screens: a sticky list in the left margin -->
+		<div class="post-toc__rail">
+			<p class="post-toc__label">{label}</p>
+			<ol class="post-toc__list">
+				{items.map((h) => (
+					<li class:list={['post-toc__item', `post-toc__item--h${h.depth}`]}>
+						<a class="post-toc__link" href={`#${h.slug}`} data-toc-link={h.slug}>{h.text}</a>
+					</li>
+				))}
+			</ol>
+		</div>
+
+		<!-- Narrow screens: a collapsible block above the article -->
+		<details class="post-toc__fold">
+			<summary class="post-toc__summary">
+				<span>{label}</span>
+				<span class="post-toc__count">({String(items.length).padStart(2, '0')})</span>
+			</summary>
+			<ol class="post-toc__list">
+				{items.map((h) => (
+					<li class:list={['post-toc__item', `post-toc__item--h${h.depth}`]}>
+						<a class="post-toc__link" href={`#${h.slug}`} data-toc-link={h.slug}>{h.text}</a>
+					</li>
+				))}
+			</ol>
+		</details>
+	</nav>
+)}
+
+<script>
+	const toc = document.querySelector<HTMLElement>('[data-post-toc]');
+	if (toc) {
+		const links = [...toc.querySelectorAll<HTMLAnchorElement>('[data-toc-link]')];
+		const ids = [...new Set(links.map((a) => a.dataset.tocLink!))];
+		const headings = ids
+			.map((id) => document.getElementById(id))
+			.filter((el): el is HTMLElement => el !== null);
+		const fold = toc.querySelector('details');
+
+		// The current section is the last heading that has scrolled past the top third
+		let ticking = false;
+		const update = () => {
+			ticking = false;
+			const line = window.innerHeight * 0.3;
+			let current = headings[0]?.id;
+			for (const h of headings) {
+				if (h.getBoundingClientRect().top <= line) current = h.id;
+				else break;
+			}
+			for (const a of links) {
+				const on = a.dataset.tocLink === current;
+				a.classList.toggle('is-active', on);
+				if (on) a.setAttribute('aria-current', 'location');
+				else a.removeAttribute('aria-current');
+			}
+		};
+		window.addEventListener(
+			'scroll',
+			() => {
+				if (!ticking) {
+					ticking = true;
+					requestAnimationFrame(update);
+				}
+			},
+			{ passive: true }
+		);
+		update();
+
+		// Picking a section from the folded list closes it
+		links.forEach((a) => a.addEventListener('click', () => fold?.removeAttribute('open')));
+	}
+</script>

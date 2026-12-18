@@ -1,0 +1,157 @@
+@use '../global' as *;
+
+/* ── Post table of contents ──────────────────────────────────────────
+   Wide screens: a sticky list in the left margin, beside the centred
+   article. Narrow screens: a collapsible block above the article. */
+// Below this the side margin is too narrow for readable entries
+$toc-wide: 1320px;
+
+.post-toc__label,
+.post-toc__summary {
+	@include type-caption;
+}
+
+.post-toc__list {
+	list-style: none;
+	display: flex;
+	flex-direction: column;
+	gap: 0.15rem;
+}
+
+.post-toc__link {
+	position: relative;
+	display: block;
+	padding: 0.4rem 0 0.4rem 0.9rem;
+	font-size: 0.875rem;
+	line-height: 1.4;
+	color: var(--muted);
+	transition: color 0.2s ease;
+
+	// A short accent bar marks the section being read
+	&::before {
+		content: '';
+		position: absolute;
+		left: 0;
+		top: 0.55rem;
+		bottom: 0.55rem;
+		width: 2px;
+		border-radius: 2px;
+		background: var(--accent);
+		transform: scaleY(0);
+		transition: transform 0.25s ease;
+	}
+
+	&:hover {
+		color: $fg;
+	}
+
+	&.is-active {
+		color: $fg;
+
+		&::before {
+			transform: scaleY(1);
+		}
+	}
+}
+
+.post-toc__item--h3 .post-toc__link {
+	padding-left: 1.8rem;
+	font-size: 0.8125rem;
+}
+
+/* Narrow: folded block */
+.post-toc__rail {
+	display: none;
+}
+
+.post-toc {
+	max-width: 760px;
+	margin-inline: auto;
+}
+
+.post-toc__fold {
+	margin: 0 0 2.5rem;
+	border-block: $border;
+
+	.post-toc__list {
+		padding: 0 0 1rem;
+	}
+}
+
+.post-toc__summary {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+	min-height: 48px;
+	cursor: pointer;
+	list-style: none;
+
+	&::-webkit-details-marker {
+		display: none;
+	}
+
+	// Plus that turns into a minus when open
+	&::after {
+		content: '+';
+		margin-left: auto;
+		font-size: 1rem;
+		color: $fg;
+		transition: transform 0.25s ease;
+	}
+
+	[open] > &::after {
+		transform: rotate(45deg);
+	}
+}
+
+.post-toc__count {
+	color: var(--muted);
+}
+
+/* Wide: the article stays centred; the list rides along in the left margin */
+@media (min-width: $toc-wide) {
+	.post-body.has-toc {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 760px) minmax(0, 1fr);
+		column-gap: clamp(2rem, 4vw, 4rem);
+
+		> .content-wrapper {
+			grid-column: 2;
+			width: 100%;
+		}
+	}
+
+	.post-toc {
+		grid-column: 1;
+		grid-row: 1;
+		justify-self: start;
+		width: 100%;
+		max-width: 17rem;
+		margin: 0;
+	}
+
+	.post-toc__rail {
+		display: block;
+		position: sticky;
+		top: 2rem;
+		max-height: calc(100vh - 4rem);
+		overflow-y: auto;
+		// Room for the post's opening paragraphs before the list starts tracking
+		margin-top: 2rem;
+	}
+
+	.post-toc__label {
+		margin: 0 0 0.75rem;
+	}
+
+	.post-toc__fold {
+		display: none;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.post-toc__link::before,
+	.post-toc__summary::after {
+		transition: none;
+	}
+}
