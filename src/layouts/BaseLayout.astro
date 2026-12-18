@@ -1,6 +1,11 @@
 ---
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+// Self-hosted variable fonts: no third-party request chain before text can render
+import '@fontsource-variable/geist/wght.css';
+import '@fontsource-variable/geist/wght-italic.css';
+import '@fontsource-variable/geist-mono/wght.css';
+import geistLatin from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
 import '../styles/global.scss';
 import { getLocaleFromPath, switchLocalePath } from '../i18n/utils';
 
@@ -77,8 +82,8 @@ const structuredData = [websiteLd, personLd, ...(jsonLd ? (Array.isArray(jsonLd)
 		<meta name="description" content={description} />
 		<meta name="author" content="Leunel Aquino Davila" />
 		<meta name="generator" content={Astro.generator} />
-		<meta name="theme-color" content="#1c1d20" media="(prefers-color-scheme: light)" />
-		<meta name="theme-color" content="#1c1d20" media="(prefers-color-scheme: dark)" />
+		<meta name="theme-color" content="#1c1d20" />
+		<link rel="preload" href={geistLatin} as="font" type="font/woff2" crossorigin />
 		<meta name="keywords" content={keywords} />
 
 		<!-- Mobile / PWA -->
@@ -147,6 +152,8 @@ const structuredData = [websiteLd, personLd, ...(jsonLd ? (Array.isArray(jsonLd)
 					theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 				}
 				document.documentElement.setAttribute('data-theme', theme);
+				var meta = document.querySelector('meta[name="theme-color"]');
+				if (meta) meta.setAttribute('content', theme === 'light' ? '#ffffff' : '#1c1d20');
 			})();
 		</script>
 	</head>

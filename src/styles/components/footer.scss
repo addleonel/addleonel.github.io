@@ -163,9 +163,10 @@
 	--spot-y: 50%;
 	position: relative;
 	margin: clamp(1.5rem, 3vw, 2.5rem) calc(var(--gutter) * -0.15) 0;
-	font-size: clamp(6rem, 33vw, 40rem);
+	// Scales with the viewport, but stops growing past the page column
+	font-size: clamp(6rem, 33vw, calc(var(--page-max) * 0.33));
 	line-height: 0.8;
-	letter-spacing: 0.01em;
+	letter-spacing: var(--tracking-display);
 	white-space: nowrap;
 	user-select: none;
 	// Let the baseline sink below the page edge

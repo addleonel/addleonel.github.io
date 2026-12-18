@@ -28,7 +28,10 @@ const prefix = locale === 'en' ? '' : '/es';
 
 	<figure class="hero__visual">
 		<HeroFragments />
-		<figcaption>{tr.home.figure}</figcaption>
+		<figcaption>
+			<span class="hero__figure-hover">{tr.home.figure}</span>
+			<span class="hero__figure-touch">{tr.home.figureTouch}</span>
+		</figcaption>
 	</figure>
 
 </section>
@@ -39,7 +42,7 @@ const prefix = locale === 'en' ? '' : '/es';
 		<p class="hero-intro__role">{tr.home.role}</p>
 		<a class="cmd hero-intro__cta" href={`${prefix}/about/`} data-cmd>
 			<span class="cmd__label">{tr.home.aboutMe}</span>
-			<span class="cmd__key" aria-hidden="true">&#8629;</span>
+			<span class="cmd__key" aria-hidden="true"><span class="cmd__glyph">&#8629;</span></span>
 		</a>
 	</div>
 </section>

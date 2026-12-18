@@ -19,7 +19,7 @@ const viewLabel = locale === 'es' ? 'Ver en GitHub' : 'View on GitHub';
 		{projects.map((p) => (
 			<article class="project-card">
 				<a class="project-card__media" href={p.url} target="_blank" rel="noopener noreferrer" aria-label={p.name}>
-					<img src={p.image} alt={`${p.name} — ${p.tagline[locale]}`} loading="lazy" />
+					<img src={p.image} alt={`${p.name} — ${p.tagline[locale]}`} loading="lazy" decoding="async" />
 				</a>
 				<div class="project-card__body">
 					<div class="project-card__head">

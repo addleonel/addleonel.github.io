@@ -38,8 +38,8 @@
 	// Big enough to dominate, small enough to keep the whole word on screen
 	font-size: clamp(4.5rem, 13.5vw, 13.5rem);
 	line-height: 0.92;
-	letter-spacing: 0.02em;
-	margin-left: -0.06em;
+	letter-spacing: var(--tracking-display);
+	margin-left: -0.05em;
 }
 
 .hero__stream {
@@ -48,6 +48,7 @@
 	margin-top: clamp(0.75rem, 1.5vw, 1.25rem);
 	font-size: var(--text-heading-sm);
 	line-height: 1.15;
+	letter-spacing: var(--tracking-heading);
 	color: var(--muted);
 }
 
@@ -94,7 +95,8 @@
 }
 
 /* ── Statement block under the hero ─────────────────────────────────── */
-.hero-intro {
+// Doubled class so the vertical rhythm wins over .container's shorthand padding
+.hero-intro.container {
 	display: grid;
 	grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
 	gap: clamp(2rem, 6vw, 7rem);
@@ -139,8 +141,53 @@
 		width: min(100%, 420px);
 	}
 
-	.hero-intro {
+	.hero-intro.container {
 		grid-template-columns: 1fr;
+	}
+}
+
+// Touch screens can't hover: the figure caption says "tap" instead
+.hero__figure-touch {
+	display: none;
+}
+
+@media (hover: none) {
+	.hero__figure-hover {
+		display: none;
+	}
+
+	.hero__figure-touch {
+		display: inline;
+	}
+}
+
+@media (max-width: 600px) {
+	.hero {
+		row-gap: 1.5rem;
+	}
+
+	// The name fills the width; the cube stays a supporting figure
+	.hero__name {
+		font-size: clamp(4.5rem, 27vw, 8rem);
+	}
+
+	.hero__stream {
+		min-height: 2.6em;
+	}
+
+	.hero__visual {
+		justify-self: center;
+		width: min(78vw, 280px);
+	}
+
+	.hero-intro.container {
+		gap: 1.5rem;
+		padding-top: clamp(3rem, 12vw, 4rem);
+		padding-bottom: clamp(3rem, 12vw, 4rem);
+	}
+
+	.hero-intro__cta {
+		margin-top: 2rem;
 	}
 }
 

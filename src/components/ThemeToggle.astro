@@ -61,12 +61,18 @@ const chevron = '<svg class="dropdown-chevron" xmlns="http://www.w3.org/2000/svg
 			return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 		}
 
+		// Every [data-theme-value] control on the page (this dropdown and the
+		// menu index) shares one preference and one active state
 		function applyTheme(pref) {
 			var theme = pref === 'system' ? getSystemTheme() : pref;
 			document.documentElement.setAttribute('data-theme', theme);
+			var meta = document.querySelector('meta[name="theme-color"]');
+			if (meta) meta.setAttribute('content', theme === 'light' ? '#ffffff' : '#1c1d20');
 			if (current) current.innerHTML = icons[pref] || icons.system;
-			root.querySelectorAll('[data-theme-value]').forEach(function(btn) {
-				btn.classList.toggle('active', btn.getAttribute('data-theme-value') === pref);
+			document.querySelectorAll('[data-theme-value]').forEach(function(btn) {
+				var on = btn.getAttribute('data-theme-value') === pref;
+				btn.classList.toggle('active', on);
+				if (btn.closest('[data-theme-segment]')) btn.setAttribute('aria-pressed', String(on));
 			});
 		}
 
@@ -84,13 +90,18 @@ const chevron = '<svg class="dropdown-chevron" xmlns="http://www.w3.org/2000/svg
 			trigger.setAttribute('aria-expanded', String(willOpen));
 		});
 
-		root.querySelectorAll('[data-theme-value]').forEach(function(btn) {
-			btn.addEventListener('click', function() {
-				var val = btn.getAttribute('data-theme-value');
-				localStorage.setItem('theme', val);
-				applyTheme(val);
-				closeMenu();
-			});
+		// Delegated: the menu index's theme buttons come later in the document
+		document.addEventListener('click', function(e) {
+			var btn = e.target.closest && e.target.closest('[data-theme-value]');
+			if (!btn) return;
+			var val = btn.getAttribute('data-theme-value');
+			localStorage.setItem('theme', val);
+			applyTheme(val);
+			closeMenu();
+		});
+		// Mark the active option on controls parsed after this script
+		document.addEventListener('DOMContentLoaded', function() {
+			applyTheme(localStorage.getItem('theme') || 'dark');
 		});
 
 		document.addEventListener('click', function(e) {

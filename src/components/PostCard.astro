@@ -16,7 +16,7 @@ const { title, description, date, href, cover } = Astro.props;
 	<a class="post-card__link" href={href}>
 		<div class="post-card__media">
 			{cover ? (
-				<img src={cover} alt={title} loading="lazy" />
+				<img src={cover} alt={title} loading="lazy" decoding="async" />
 			) : (
 				<span class="post-card__placeholder" aria-hidden="true">{title.charAt(0)}</span>
 			)}

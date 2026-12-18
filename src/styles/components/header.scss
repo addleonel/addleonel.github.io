@@ -14,79 +14,66 @@
 
 .brand {
 	display: inline-flex;
-	align-items: baseline;
+	align-items: center;
 	margin-right: auto;
-	font-size: 1.0625rem;
-	color: $fg;
-	white-space: nowrap;
-
-	&:hover {
-		color: $fg;
-	}
+	// A comfortable hit area around the small cube
+	padding: 0.35rem;
+	margin-left: -0.35rem;
+	border-radius: 8px;
 }
 
-.brand__prompt {
-	margin-right: 0.5em;
-	color: var(--muted);
-	transition: color 0.3s ease;
-}
+/* ── Logo: a CSS cube in the favicon's isometric pose; it spins in 3D on hover ── */
+$cube: 20px;
+$cube-rest: rotateX(-35.26deg) rotateY(45deg);
 
-// "/aquino" is typed out on hover: width animates in character steps
-.brand__suffix {
-	display: inline-block;
-	max-width: 0;
-	overflow: hidden;
-	vertical-align: bottom;
-	color: var(--muted);
-	transition: max-width 0.45s steps(7, end);
-}
-
-.brand__caret {
-	display: inline-block;
+.brand__cube {
 	align-self: center;
-	width: 0.5em;
-	height: 1.05em;
-	margin-left: 0.15em;
-	background: $fg;
-	animation: brand-caret 1.1s steps(1) infinite;
+	display: grid;
+	place-items: center;
+	width: 34px;
+	height: 34px;
+	perspective: 240px;
 }
 
-.brand:hover {
-	.brand__prompt {
-		color: var(--accent);
-	}
+.brand__cube-body {
+	position: relative;
+	width: $cube;
+	height: $cube;
+	transform-style: preserve-3d;
+	transform: $cube-rest;
+}
 
-	.brand__suffix {
-		max-width: 4.6em;
-	}
+.brand__face {
+	position: absolute;
+	inset: 0;
+	background: #0d4ea6;
+	box-shadow: #0a0a0a 0 0 0 1.5px inset;
+	backface-visibility: hidden;
+}
 
-	.brand__caret {
+.brand__face--front  { transform: translateZ($cube * 0.5); background: #0d4ea6; }
+.brand__face--right  { transform: rotateY(90deg) translateZ($cube * 0.5); background: #1050b0; }
+.brand__face--back   { transform: rotateY(180deg) translateZ($cube * 0.5); }
+.brand__face--left   { transform: rotateY(-90deg) translateZ($cube * 0.5); background: #1050b0; }
+.brand__face--top    { transform: rotateX(90deg) translateZ($cube * 0.5); background: #1566d6; }
+.brand__face--bottom { transform: rotateX(-90deg) translateZ($cube * 0.5); background: #0a3f86; }
+
+.brand:hover .brand__cube-body,
+.brand:focus-visible .brand__cube-body {
+	animation: brand-cube-spin 0.9s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+@keyframes brand-cube-spin {
+	from { transform: $cube-rest; }
+	50%  { transform: rotateX(-20deg) rotateY(225deg); }
+	to   { transform: rotateX(-35.26deg) rotateY(405deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.brand:hover .brand__cube-body,
+	.brand:focus-visible .brand__cube-body {
 		animation: none;
 	}
-
-	.brand__logo {
-		transition: none;
-	}
-}
-
-.brand__logo {
-	align-self: center;
-	width: 30px;
-	height: 30px;
-	margin-left: 0.75rem;
-	transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.brand:hover .brand__logo {
-	transform: rotate(-12deg) scale(1.12);
-}
-
-.brand:active .brand__logo {
-	transform: rotate(8deg) scale(1.05);
-}
-
-@keyframes brand-caret {
-	50% { opacity: 0; }
 }
 
 .site-header__nav ul {
@@ -143,13 +130,14 @@
 	gap: 0.25rem;
 }
 
-/* ── Menu button: a rounded square with a 3×3 dot grid (the cube's face).
+/* ── Menu button: a round glass button with a two-line icon.
       Always on mobile; on desktop once the top bar has scrolled away ── */
 $fab-ease: cubic-bezier(0.34, 1.45, 0.64, 1);
 
 .menu-fab {
-	--fab-bg: var(--color-graphite);
-	--fab-size: clamp(3.5rem, 5.5vw, 4.25rem);
+	--fab-bg: var(--bg-glass);
+	--fab-ring: var(--border-strong);
+	--fab-size: clamp(3.25rem, 5vw, 3.75rem);
 	position: fixed;
 	top: clamp(0.85rem, 2vw, 1.5rem);
 	right: var(--gutter);
@@ -159,21 +147,25 @@ $fab-ease: cubic-bezier(0.34, 1.45, 0.64, 1);
 	display: grid;
 	place-items: center;
 	border: none;
-	border-radius: 16px;
+	border-radius: 50%;
 	background: var(--fab-bg);
-	box-shadow: rgba(255, 255, 255, 0.2) 0 0 0 1px inset;
-	color: #ffffff;
+	-webkit-backdrop-filter: blur(10px);
+	backdrop-filter: blur(10px);
+	box-shadow: var(--fab-ring) 0 0 0 1px inset;
+	color: var(--fg);
 	cursor: pointer;
 	// Parked above the viewport, tipped back; it drops and rights itself on entry
 	transform: translateY(calc(-100% - 2rem)) rotate(-90deg);
 	transition:
 		transform 0.7s $fab-ease,
 		background-color 0.3s ease,
-		border-radius 0.4s ease;
+		box-shadow 0.3s ease,
+		color 0.3s ease;
 
 	&:hover {
-		background: var(--brand);
-		border-radius: 22px;
+		--fab-bg: var(--accent);
+		--fab-ring: var(--accent);
+		color: #ffffff;
 	}
 
 	&:active {
@@ -181,8 +173,11 @@ $fab-ease: cubic-bezier(0.34, 1.45, 0.64, 1);
 	}
 }
 
-[data-theme='light'] .menu-fab {
-	--fab-bg: var(--color-obsidian);
+// Over the open index the button drops its glass and sits on the index
+.menu-open .menu-fab:not(:hover) {
+	--fab-bg: transparent;
+	--fab-ring: var(--menu-line-strong);
+	color: var(--menu-fg);
 }
 
 .header-away .menu-fab,
@@ -190,193 +185,403 @@ $fab-ease: cubic-bezier(0.34, 1.45, 0.64, 1);
 	transform: none;
 }
 
-.menu-fab__grid {
+// Two hairlines, the lower one shorter, flush right. Hover evens them out;
+// open crosses them into an X
+.menu-fab__icon {
+	position: relative;
 	display: grid;
-	grid-template-columns: repeat(3, 5px);
-	gap: 5px;
-	transition: transform 0.6s cubic-bezier(0.7, 0, 0.2, 1);
+	justify-items: end;
+	gap: 6px;
+	width: 20px;
 }
 
-.menu-fab__dot {
-	width: 5px;
-	height: 5px;
-	border-radius: 50%;
+.menu-fab__bar {
+	display: block;
+	width: 20px;
+	height: 1.5px;
+	border-radius: 2px;
 	background: currentColor;
-	transition: transform 0.45s $fab-ease, opacity 0.3s ease;
+	transition:
+		width 0.35s $fab-ease,
+		transform 0.45s $fab-ease;
+
+	&:last-child {
+		width: 12px;
+	}
 }
 
-// Hover: the dots part outward, like the cube coming apart
-.menu-fab:hover .menu-fab__dot {
-	transform: translate(calc(var(--x) * 3px), calc(var(--y) * 3px));
+.menu-fab:hover .menu-fab__bar:last-child {
+	width: 20px;
 }
 
-// Open: side dots vanish, diagonals stretch into an X, and the grid spins
 .menu-open {
-	.menu-fab__grid {
-		transform: rotate(90deg);
+	.menu-fab__bar {
+		width: 20px;
 	}
 
-	.menu-fab__dot {
-		opacity: 0;
-		transform: scale(0);
+	.menu-fab__bar:first-child {
+		transform: translateY(3.75px) rotate(45deg);
 	}
 
-	.menu-fab__dot--diag {
-		opacity: 1;
-		transform: translate(calc(var(--x) * 2px), calc(var(--y) * 2px));
-	}
-
-	.menu-fab:hover .menu-fab__grid {
-		transform: rotate(180deg);
+	.menu-fab__bar:last-child {
+		transform: translateY(-3.75px) rotate(-45deg);
 	}
 }
 
-/* ── Slide-in menu panel (always obsidian, like a dark drawer) ──────── */
-.menu-backdrop {
+/* ── Menu: a full-screen index in the site's current theme (obsidian in
+      dark, warm parchment in light). It opens as a circle grown from the menu
+      button. Rows read like a table of contents. ───────────────────────── */
+:root {
+	--menu-bg: var(--color-obsidian);
+	--menu-fg: #ffffff;
+	--menu-muted: var(--color-fog);
+	--menu-line: rgba(255, 255, 255, 0.14);
+	--menu-line-strong: rgba(255, 255, 255, 0.4);
+}
+
+[data-theme='light'] {
+	--menu-bg: #f3f1ed;
+	--menu-fg: #181011;
+	--menu-muted: #6f6869;
+	--menu-line: rgba(24, 16, 17, 0.14);
+	--menu-line-strong: rgba(24, 16, 17, 0.4);
+}
+
+$index-ease: cubic-bezier(0.76, 0, 0.24, 1);
+
+.menu-index {
+	// Centre of the menu button, where the circle grows from
+	--origin-x: calc(100% - var(--gutter) - clamp(3.25rem, 5vw, 3.75rem) / 2);
+	--origin-y: calc(clamp(0.85rem, 2vw, 1.5rem) + clamp(3.25rem, 5vw, 3.75rem) / 2);
+	--scroll-thumb: var(--menu-line-strong);
 	position: fixed;
 	inset: 0;
-	z-index: 200;
-	background: rgba(0, 0, 0, 0.45);
-	opacity: 0;
-	visibility: hidden;
-	transition: opacity 0.4s ease, visibility 0.4s;
-}
-
-.menu-panel {
-	position: fixed;
-	top: 0;
-	right: 0;
-	bottom: 0;
 	z-index: 250;
-	--scroll-thumb: rgba(255, 255, 255, 0.2);
-	width: min(480px, 100%);
 	overflow-y: auto;
-	background: var(--color-obsidian);
-	color: #ffffff;
-	box-shadow: rgba(255, 255, 255, 0.08) 1px 0 0 0 inset;
-	transform: translateX(100%);
+	background: var(--menu-bg);
+	color: var(--menu-fg);
+	clip-path: circle(0 at var(--origin-x) var(--origin-y));
 	visibility: hidden;
-	transition: transform 0.6s cubic-bezier(0.7, 0, 0.2, 1), visibility 0.6s;
+	transition:
+		clip-path 0.75s $index-ease,
+		visibility 0s linear 0.75s;
 }
 
 .menu-open {
 	overflow: hidden;
 
-	.menu-backdrop {
-		opacity: 1;
+	.menu-index {
+		clip-path: circle(150vmax at var(--origin-x) var(--origin-y));
 		visibility: visible;
-	}
-
-	.menu-panel {
-		transform: translateX(0);
-		visibility: visible;
+		transition: clip-path 0.85s $index-ease, visibility 0s;
 	}
 }
 
-.menu-panel__inner {
+.menu-index__inner {
 	min-height: 100%;
 	display: flex;
 	flex-direction: column;
-	gap: 3rem;
-	padding: clamp(6rem, 14vh, 9rem) clamp(2rem, 6vw, 4.5rem) 2.5rem;
+	gap: clamp(2rem, 5vh, 3.5rem);
+	padding: clamp(1.4rem, 3vw, 2.1rem) var(--gutter) clamp(1.5rem, 4vh, 2.5rem);
 }
 
-.menu-panel__label {
-	margin: 0 0 1.5rem;
-	padding-bottom: 1.5rem;
-	border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+/* Uppercase mono field labels, like tags on a technical sheet */
+.menu-index__tag,
+.menu-index__count,
+.menu-index__num,
+.menu-index__desc,
+.menu-index__socials a {
+	font-family: var(--font-mono);
 	font-size: var(--text-caption);
-	color: var(--color-fog);
+	letter-spacing: var(--tracking-label);
+	text-transform: uppercase;
 }
 
-.menu-panel__links {
-	list-style: none;
+.menu-index__top {
 	display: flex;
-	flex-direction: column;
-	gap: 0.35rem;
+	align-items: center;
+	gap: 0.75rem;
+	// Clear the menu button that sits over this corner
+	padding-right: calc(clamp(3.25rem, 5vw, 3.75rem) + 1rem);
+	min-height: clamp(3.25rem, 5vw, 3.75rem);
 }
 
-.menu-panel__link {
-	position: relative;
-	display: inline-block;
-	font-size: clamp(2.25rem, 6vw, 3.5rem);
-	line-height: 1.2;
-	color: #ffffff;
+.menu-index__tag {
+	padding: 0.2rem 0.55rem;
+	border-radius: 4px;
+	box-shadow: var(--menu-line-strong) 0 0 0 1px inset;
+}
 
-	// A prompt chevron, like the "> leunel" brand, marks the current page
-	&::before {
-		content: '>';
-		position: absolute;
-		right: calc(100% + 0.35em);
-		font-size: 0.6em;
-		top: 50%;
-		color: #4d92ff;
-		opacity: 0;
-		transform: translate(-0.6em, -50%);
-		transition: opacity 0.25s ease, transform 0.35s cubic-bezier(0.34, 1.45, 0.64, 1);
-	}
+.menu-index__count {
+	color: var(--menu-muted);
+}
 
-	&:hover,
-	&.active {
-		&::before {
-			opacity: 1;
-			transform: translate(0, -50%);
-		}
-	}
+/* Theme and language as segmented mono switches */
+.menu-index__controls {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	margin-left: auto;
+}
+
+.menu-index__segment {
+	display: inline-flex;
+	padding: 3px;
+	border-radius: var(--radius-pill);
+	box-shadow: var(--menu-line-strong) 0 0 0 1px inset;
+}
+
+.menu-index__opt {
+	display: inline-grid;
+	place-items: center;
+	min-height: 2rem;
+	padding: 0 0.85rem;
+	border: none;
+	border-radius: var(--radius-pill);
+	background: transparent;
+	color: var(--menu-muted);
+	font-family: var(--font-mono);
+	font-size: var(--text-caption);
+	letter-spacing: var(--tracking-label);
+	text-transform: uppercase;
+	cursor: pointer;
+	transition: background-color 0.25s ease, color 0.25s ease;
 
 	&:hover {
-		color: #4d92ff;
+		color: var(--menu-fg);
+	}
+
+	&.active {
+		background: var(--menu-fg);
+		color: var(--menu-bg);
 	}
 }
 
-.menu-panel__socials {
+.menu-index__list {
+	list-style: none;
 	margin-top: auto;
+	border-bottom: 1px solid var(--menu-line);
+}
 
-	ul {
-		list-style: none;
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem 1.5rem;
-	}
+.menu-index__item {
+	border-top: 1px solid var(--menu-line);
+}
 
-	a {
-		color: #ffffff;
-		font-size: 0.875rem;
+.menu-index__link {
+	display: grid;
+	grid-template-columns: clamp(2.5rem, 6vw, 5rem) 1fr auto clamp(1.5rem, 3vw, 2.5rem);
+	align-items: center;
+	gap: 1rem;
+	padding: clamp(0.6rem, 1.6vh, 1rem) 0;
+	color: var(--menu-fg);
+	transition: opacity 0.35s ease;
 
-		&:hover {
-			color: var(--color-fog);
+	&:hover,
+	&:focus-visible {
+		color: var(--menu-fg);
+
+		.menu-index__label {
+			transform: translateX(0.35em);
+		}
+
+		.menu-index__arrow {
+			transform: rotate(45deg);
+			color: var(--accent);
+		}
+
+		.menu-index__num {
+			color: var(--accent);
 		}
 	}
 }
 
+// Hovering one row quiets the others
+.menu-index__list:has(.menu-index__link:hover) .menu-index__link:not(:hover) {
+	opacity: 0.32;
+}
+
+.menu-index__num {
+	align-self: start;
+	padding-top: 0.9em;
+	color: var(--menu-muted);
+	transition: color 0.3s ease;
+}
+
+.menu-index__label {
+	// Sized by width and height so all five rows fit without scrolling
+	font-size: clamp(2.4rem, min(7.5vw, 9.5vh), 6rem);
+	line-height: 1;
+	letter-spacing: -0.045em;
+	font-weight: 400;
+	transition: transform 0.5s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+.menu-index__desc {
+	color: var(--menu-muted);
+	text-align: right;
+}
+
+.menu-index__arrow {
+	justify-self: end;
+	font-size: clamp(1.25rem, 2.4vw, 2rem);
+	line-height: 1;
+	transition: transform 0.45s cubic-bezier(0.34, 1.45, 0.64, 1), color 0.3s ease;
+}
+
+.menu-index__link.active {
+	.menu-index__desc,
+	.menu-index__num {
+		color: var(--accent);
+	}
+}
+
+.menu-index__bottom {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem 2rem;
+}
+
+.menu-index__socials {
+	list-style: none;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 1.75rem;
+
+	a {
+		color: var(--menu-fg);
+		background: linear-gradient(currentColor, currentColor) left bottom / 0 1px no-repeat;
+		transition: background-size 0.35s ease;
+
+		&:hover {
+			color: var(--menu-fg);
+			background-size: 100% 1px;
+		}
+	}
+}
+
+// Rows rise in one after another once the circle has opened
+.menu-index__item,
+.menu-index__bottom,
+.menu-index__top {
+	opacity: 0;
+	transform: translateY(1.5rem);
+	transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.menu-open {
+	.menu-index__item,
+	.menu-index__bottom,
+	.menu-index__top {
+		opacity: 1;
+		transform: none;
+		transition:
+			opacity 0.6s ease calc(0.3s + var(--i, 0) * 0.06s),
+			transform 0.8s cubic-bezier(0.2, 0.9, 0.25, 1) calc(0.3s + var(--i, 0) * 0.06s);
+	}
+}
+
+@media (max-width: 640px) {
+	.menu-index__link {
+		grid-template-columns: 2.25rem 1fr auto;
+	}
+
+	.menu-index__desc {
+		display: none;
+	}
+}
+
+/* ── Mobile: a compact sticky top bar (cube left, menu button right) that
+      slides away while reading down and returns on scroll up. Theme and
+      language live in the index. ─────────────────────────────────────── */
+$bar-height: 60px;
+
 @media (max-width: 768px) {
-	.site-header__nav {
+	.site-header {
+		position: sticky;
+		top: 0;
+		height: $bar-height;
+		padding-top: 0;
+		padding-bottom: 0;
+		background: var(--bg-glass);
+		-webkit-backdrop-filter: blur(12px);
+		backdrop-filter: blur(12px);
+		box-shadow: var(--border-color) 0 -1px 0 0 inset;
+		transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.25, 1);
+	}
+
+	.site-header__nav,
+	.site-header__actions {
 		display: none;
 	}
 
-	// Leave room for the menu button on the right
-	.site-header__actions {
-		margin-right: calc(clamp(3.5rem, 5.5vw, 4.25rem) + 0.25rem);
+	// The menu button sits inside the bar, vertically centred
+	.menu-fab {
+		--fab-size: 44px;
+		--fab-bg: transparent;
+		top: calc((#{$bar-height} - 44px) / 2);
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+		transform: none;
+		transition:
+			transform 0.4s cubic-bezier(0.2, 0.9, 0.25, 1),
+			background-color 0.3s ease,
+			box-shadow 0.3s ease,
+			color 0.3s ease;
 	}
 
-	.menu-fab {
-		transform: none;
+	.header-hidden {
+		.site-header,
+		.menu-fab {
+			transform: translateY(calc(-100% - 12px));
+		}
+	}
+
+	.menu-index {
+		--origin-x: calc(100% - var(--gutter) - 22px);
+		--origin-y: #{$bar-height * 0.5};
+	}
+
+	// The INDEX tag is short, so only the controls row needs the full width
+	.menu-index__top {
+		flex-wrap: wrap;
+		row-gap: 1rem;
+		padding-right: 0;
+		min-height: 44px;
+	}
+
+	// Controls get their own full-width row under the INDEX tag
+	.menu-index__controls {
+		order: 3;
+		flex-basis: 100%;
+		margin-left: 0;
+	}
+
+	.menu-index__controls {
+		gap: 0.5rem;
+	}
+
+	.menu-index__opt {
+		min-height: 2.5rem;
+		padding: 0 0.6rem;
 	}
 }
 
 @media (prefers-reduced-motion: reduce) {
 	.site-header__link::before,
 	.site-header__link::after,
-	.menu-panel__link::before,
-	.menu-panel,
+	.menu-index,
+	.menu-index__item,
+	.menu-index__top,
+	.menu-index__bottom,
+	.menu-index__label,
 	.menu-fab,
-	.menu-fab__grid,
-	.menu-fab__dot,
-	.brand__suffix {
+	.menu-fab__bar,
+	.menu-open .menu-index,
+	.menu-open .menu-index__item,
+	.menu-open .menu-index__top,
+	.menu-open .menu-index__bottom {
 		transition: none;
-	}
-
-	.brand__caret {
-		animation: none;
 	}
 }
