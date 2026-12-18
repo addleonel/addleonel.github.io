@@ -18,9 +18,9 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props;
 const { Content, headings } = await render(post);
-// Only long posts get an index: three or more sections
+// Any post with two or more sections gets an index
 const sections = headings.filter((h) => h.depth === 2 || h.depth === 3);
-const hasToc = sections.length >= 3;
+const hasToc = sections.length >= 2;
 const tr = t('es');
 
 const publishedISO = new Date(parsePostDate(post.data.date)).toISOString();
