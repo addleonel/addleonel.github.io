@@ -2,6 +2,8 @@
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import '../../../styles/components/post-content.scss';
+import PostToc from '../../../components/PostToc.astro';
+import BackToTop from '../../../components/BackToTop.astro';
 import { t } from '../../../i18n/utils';
 import { parsePostDate } from '../../../utils/posts';
 
@@ -15,7 +17,10 @@ export async function getStaticPaths() {
 }
 
 const { post } = Astro.props;
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
+// Only long posts get an index: three or more sections
+const sections = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const hasToc = sections.length >= 3;
 const tr = t('es');
 
 const publishedISO = new Date(parsePostDate(post.data.date)).toISOString();
@@ -54,11 +59,13 @@ const blogPostingLd = {
 		</div>
 	</div>
 
-	<main class="container">
+	<main class:list={['container', 'post-body', { 'has-toc': hasToc }]}>
+		{hasToc && <PostToc headings={sections} locale="es" />}
 		<div class="content-wrapper">
 			<section class="post-content">
 				<Content />
 			</section>
 		</div>
 	</main>
+	<BackToTop locale="es" />
 </BaseLayout>
