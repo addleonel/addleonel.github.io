@@ -30,7 +30,7 @@
 // A question types itself into a prompt box, then the answer streams in
 // token by token as the headline. States live on [data-state] of .hero-live.
 .hero-live {
-	--answer-lines: 4;
+	--answer-lines: 2;
 }
 
 .hero-prompt {
@@ -307,7 +307,7 @@
 	}
 
 	.hero-live {
-		--answer-lines: 6;
+		--answer-lines: 3;
 	}
 
 	.hero-prompt {

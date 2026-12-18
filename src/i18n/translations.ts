@@ -27,17 +27,17 @@ export const translations = {
 				},
 				{
 					q: 'Show me a project',
-					a: 'ventas.ai: drop in a sales CSV and get a dashboard with eight charts and an executive summary written by AI.',
+					a: 'ventas.ai: AI-powered sales analysis.',
 					cta: { label: 'See ventas.ai', href: '/projects/' },
 				},
 				{
 					q: 'What do you write about?',
-					a: 'Clear notes on LLMs, embeddings, transformers and RAG, written to actually understand them.',
+					a: 'LLMs, RAG, embeddings and transformers.',
 					cta: { label: 'Read the blog', href: '/posts/' },
 				},
 				{
 					q: 'How can I reach you?',
-					a: "Write to me: I'm open to projects, roles and collaborations.",
+					a: 'Write to me from the contact page.',
 					cta: { label: "Let's talk", href: '/contact/' },
 				},
 			],
@@ -123,17 +123,17 @@ export const translations = {
 				},
 				{
 					q: 'Muéstrame un proyecto',
-					a: 'ventas.ai: sube un CSV de ventas y obtén un dashboard con ocho gráficos y un resumen ejecutivo redactado por IA.',
+					a: 'ventas.ai: analiza tus ventas con IA.',
 					cta: { label: 'Ver ventas.ai', href: '/projects/' },
 				},
 				{
 					q: '¿Sobre qué escribes?',
-					a: 'Notas claras sobre LLMs, embeddings, transformers y RAG, escritas para entenderlas de verdad.',
+					a: 'LLMs, RAG, embeddings y transformers.',
 					cta: { label: 'Leer el blog', href: '/posts/' },
 				},
 				{
 					q: '¿Cómo te contacto?',
-					a: 'Escríbeme: estoy abierto a proyectos, roles y colaboraciones.',
+					a: 'Escríbeme desde la página de contacto.',
 					cta: { label: 'Hablemos', href: '/contact/' },
 				},
 			],
