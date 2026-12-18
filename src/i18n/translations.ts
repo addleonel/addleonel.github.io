@@ -17,7 +17,32 @@ export const translations = {
 			conceptSpace: 'Concept space',
 			conceptSpaceHint: 'Drag to rotate · click a node to read the post',
 			kicker: 'Software developer & AI engineer',
-			stream: ['builds AI agents', 'ships RAG systems', 'embeds meaning into vectors', 'turns data into tools'],
+			// Live prompt hero: each question streams its answer and offers a next step.
+			// hrefs are locale-relative; Hero.astro adds the /es prefix.
+			prompts: [
+				{
+					q: 'What do you build?',
+					a: 'Agents that act on your data, RAG that answers from your documents, and the engineering to ship them.',
+					cta: { label: 'See projects', href: '/projects/' },
+				},
+				{
+					q: 'Show me a project',
+					a: 'ventas.ai: drop in a sales CSV and get a dashboard with eight charts and an executive summary written by AI.',
+					cta: { label: 'See ventas.ai', href: '/projects/' },
+				},
+				{
+					q: 'What do you write about?',
+					a: 'Clear notes on LLMs, embeddings, transformers and RAG, written to actually understand them.',
+					cta: { label: 'Read the blog', href: '/posts/' },
+				},
+				{
+					q: 'How can I reach you?',
+					a: "Write to me: I'm open to projects, roles and collaborations.",
+					cta: { label: "Let's talk", href: '/contact/' },
+				},
+			],
+			tryPrompt: 'Try another prompt',
+			promptLabel: 'Prompt',
 			figure: 'fig. 01 — 27 blocks, one system · hover to take it apart',
 			figureTouch: 'fig. 01 — 27 blocks, one system · tap to take it apart',
 			intro: 'Building LLM, RAG and agent systems that turn messy data into tools people actually use.',
@@ -90,7 +115,30 @@ export const translations = {
 			conceptSpace: 'Espacio de conceptos',
 			conceptSpaceHint: 'Arrastra para rotar · haz clic en un nodo para leer el post',
 			kicker: 'Desarrollador de software e ingeniero de IA',
-			stream: ['construye agentes de IA', 'despliega sistemas RAG', 'convierte ideas en vectores', 'transforma datos en herramientas'],
+			prompts: [
+				{
+					q: '¿Qué construyes?',
+					a: 'Agentes que actúan sobre tus datos, RAG que responde desde tus documentos y la ingeniería para llevarlos a producción.',
+					cta: { label: 'Ver proyectos', href: '/projects/' },
+				},
+				{
+					q: 'Muéstrame un proyecto',
+					a: 'ventas.ai: sube un CSV de ventas y obtén un dashboard con ocho gráficos y un resumen ejecutivo redactado por IA.',
+					cta: { label: 'Ver ventas.ai', href: '/projects/' },
+				},
+				{
+					q: '¿Sobre qué escribes?',
+					a: 'Notas claras sobre LLMs, embeddings, transformers y RAG, escritas para entenderlas de verdad.',
+					cta: { label: 'Leer el blog', href: '/posts/' },
+				},
+				{
+					q: '¿Cómo te contacto?',
+					a: 'Escríbeme: estoy abierto a proyectos, roles y colaboraciones.',
+					cta: { label: 'Hablemos', href: '/contact/' },
+				},
+			],
+			tryPrompt: 'Prueba otro prompt',
+			promptLabel: 'Prompt',
 			figure: 'fig. 01 — 27 bloques, un sistema · pasa el cursor para desarmarlo',
 			figureTouch: 'fig. 01 — 27 bloques, un sistema · toca para desarmarlo',
 			intro: 'Construyo sistemas de LLMs, RAG y agentes que convierten datos desordenados en herramientas que la gente realmente usa.',

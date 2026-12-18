@@ -1,6 +1,6 @@
 @use '../global' as *;
 
-/* ── Hero: name + streamed line, and the 3D block cube ── */
+/* ── Hero: a live prompt that answers as the headline, and the 3D block cube ── */
 .hero {
 	display: grid;
 	grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
@@ -19,62 +19,202 @@
 	align-items: baseline;
 	gap: 1.25rem;
 	margin: 0 0 clamp(1.5rem, 3vw, 2.5rem);
-	font-size: 0.875rem;
-	color: var(--muted);
+	@include type-caption;
 }
 
 .hero__index {
 	color: $fg;
 }
 
-.hero__title {
-	margin: 0;
-	font-size: inherit;
-	line-height: 1;
+/* ── Live prompt ─────────────────────────────────────────────────── */
+// A question types itself into a prompt box, then the answer streams in
+// token by token as the headline. States live on [data-state] of .hero-live.
+.hero-live {
+	--answer-lines: 4;
 }
 
-.hero__name {
-	display: block;
-	// Big enough to dominate, small enough to keep the whole word on screen
-	font-size: clamp(4.5rem, 13.5vw, 13.5rem);
-	line-height: 0.92;
-	letter-spacing: var(--tracking-display);
-	margin-left: -0.05em;
-}
-
-.hero__stream {
-	display: block;
-	min-height: 2.2em;
-	margin-top: clamp(0.75rem, 1.5vw, 1.25rem);
-	font-size: var(--text-heading-sm);
-	line-height: 1.15;
-	letter-spacing: var(--tracking-heading);
-	color: var(--muted);
-}
-
-.hero__stream-text::before {
-	content: '→ ';
+.hero-prompt {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	max-width: 34rem;
+	min-height: 3.5rem;
+	padding: 0.45rem 0.45rem 0.45rem 1.25rem;
+	border-radius: var(--radius-pill);
+	box-shadow: var(--ring);
+	font-family: var(--font-mono);
+	font-size: var(--text-body);
+	letter-spacing: 0;
 	color: $fg;
 }
 
-// Text cursor: blinks while idle, turns solid iris while "generating"
-.hero__caret {
-	display: inline-block;
-	width: 0.45em;
-	height: 0.95em;
-	margin-left: 0.12em;
-	vertical-align: -0.1em;
-	background: $fg;
-	animation: hero-caret 1s steps(1) infinite;
+.hero-prompt__sign {
+	color: var(--accent);
 }
 
-.hero__stream.is-generating .hero__caret {
-	background: var(--accent);
-	animation: none;
+.hero-prompt__text {
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+// Thin input caret: blinks while idle, solid while the question is typed
+.hero-prompt__caret {
+	flex-shrink: 0;
+	width: 1.5px;
+	height: 1.15em;
+	margin-left: -0.5rem;
+	background: currentColor;
+	animation: hero-caret 1s steps(1) infinite;
+
+	[data-state='typing'] & {
+		animation: none;
+	}
+
+	[data-state='thinking'] &,
+	[data-state='generating'] & {
+		opacity: 0;
+		animation: none;
+	}
+}
+
+.hero-prompt__key {
+	display: grid;
+	place-items: center;
+	flex-shrink: 0;
+	width: 2.5rem;
+	height: 2.5rem;
+	margin-left: auto;
+	border-radius: 50%;
+	box-shadow: var(--border-strong) 0 0 0 1px inset;
+	color: var(--muted);
+	transition: background-color 0.2s ease, color 0.2s ease;
+
+	// "Enter" lights up the moment the question is sent
+	[data-state='thinking'] & {
+		background: var(--accent);
+		box-shadow: none;
+		color: #ffffff;
+	}
+}
+
+.hero-answer {
+	margin: clamp(1.5rem, 3vw, 2.25rem) 0 0;
+	font-size: clamp(2rem, 3.7vw, 3.6rem);
+	line-height: 1.04;
+	letter-spacing: var(--tracking-display);
+	text-wrap: pretty;
+	// Room for the longest answer, so nothing below jumps while it streams
+	min-height: calc(var(--answer-lines) * 1.04em);
+}
+
+// Three pulsing dots while the model "thinks"
+.hero-answer__dots {
+	display: none;
+	gap: 0.18em;
+	vertical-align: middle;
+
+	span {
+		width: 0.16em;
+		height: 0.16em;
+		border-radius: 50%;
+		background: var(--muted);
+		animation: hero-dot 1s ease-in-out infinite;
+
+		&:nth-child(2) { animation-delay: 0.15s; }
+		&:nth-child(3) { animation-delay: 0.3s; }
+	}
+
+	[data-state='thinking'] & {
+		display: inline-flex;
+	}
+}
+
+@keyframes hero-dot {
+	0%, 100% { opacity: 0.25; transform: translateY(0); }
+	50% { opacity: 1; transform: translateY(-0.12em); }
+}
+
+// Block cursor after the answer: blinks while idle, solid iris while generating
+.hero__caret {
+	display: inline-block;
+	width: 0.42em;
+	height: 0.85em;
+	margin-left: 0.1em;
+	vertical-align: -0.08em;
+	background: $fg;
+	animation: hero-caret 1s steps(1) infinite;
+
+	[data-state='generating'] & {
+		background: var(--accent);
+		animation: none;
+	}
+
+	[data-state='thinking'] &,
+	[data-state='typing'] & {
+		display: none;
+	}
 }
 
 @keyframes hero-caret {
 	50% { opacity: 0; }
+}
+
+// The answer's next step fades in once the answer is complete
+.hero-answer__cta {
+	margin-top: clamp(1.5rem, 3vw, 2.25rem);
+	transition:
+		opacity 0.4s ease,
+		transform 0.45s cubic-bezier(0.2, 0.9, 0.25, 1),
+		color 0.35s ease,
+		box-shadow 0.35s ease;
+
+	.is-pending ~ & {
+		opacity: 0;
+		pointer-events: none;
+	}
+}
+
+/* Prompt starters, like the suggestions under a chat box */
+.hero-chips {
+	margin-top: clamp(2rem, 4vw, 3.25rem);
+}
+
+.hero-chips__label {
+	@include type-caption;
+	margin: 0 0 0.85rem;
+}
+
+.hero-chips__list {
+	list-style: none;
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--element-gap);
+}
+
+.hero-chip {
+	@include pill;
+	padding: 11px 18px;
+	font-size: var(--text-body);
+
+	span {
+		color: var(--muted);
+		transition: color 0.25s ease;
+	}
+
+	&:hover span {
+		color: inherit;
+	}
+
+	&[aria-pressed='true'] {
+		background: var(--fg);
+		color: var(--bg);
+		box-shadow: none;
+
+		span {
+			color: inherit;
+		}
+	}
 }
 
 /* ── Cube ───────────────────────────────────────────────────────── */
@@ -166,13 +306,46 @@
 		row-gap: 1.5rem;
 	}
 
-	// The name fills the width; the cube stays a supporting figure
-	.hero__name {
-		font-size: clamp(4.5rem, 27vw, 8rem);
+	.hero-live {
+		--answer-lines: 6;
 	}
 
-	.hero__stream {
-		min-height: 2.6em;
+	.hero-prompt {
+		max-width: none;
+	}
+
+	.hero-answer {
+		font-size: clamp(1.75rem, 8.4vw, 2.5rem);
+	}
+
+	.hero-answer__cta {
+		width: 100%;
+		justify-content: space-between;
+	}
+
+	// Chips scroll sideways instead of stacking into a tall block
+	.hero-chips__list {
+		flex-wrap: nowrap;
+		overflow-x: auto;
+		scroll-snap-type: x mandatory;
+		scroll-padding-inline: var(--gutter);
+		scrollbar-width: none;
+		margin-inline: calc(var(--gutter) * -1);
+		padding-inline: var(--gutter);
+
+		&::-webkit-scrollbar {
+			display: none;
+		}
+
+		li {
+			flex-shrink: 0;
+			scroll-snap-align: start;
+		}
+	}
+
+	.hero-chip {
+		min-height: 44px;
+		white-space: nowrap;
 	}
 
 	.hero__visual {
@@ -192,7 +365,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.hero__caret {
+	.hero__caret,
+	.hero-prompt__caret,
+	.hero-answer__dots span {
 		animation: none;
 	}
 }

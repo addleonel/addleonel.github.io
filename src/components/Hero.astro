@@ -10,6 +10,8 @@ interface Props {
 const { locale = 'en' } = Astro.props;
 const tr = t(locale);
 const prefix = locale === 'en' ? '' : '/es';
+const prompts = tr.home.prompts.map((p) => ({ ...p, cta: { ...p.cta, href: `${prefix}${p.cta.href}` } }));
+const first = prompts[0];
 ---
 
 <section class="hero">
@@ -18,12 +20,45 @@ const prefix = locale === 'en' ? '' : '/es';
 			<span class="hero__index">(01)</span>
 			{tr.home.kicker}
 		</p>
-		<h1 class="hero__title">
-			<span class="hero__name">Leunel</span>
-			<span class="hero__stream" data-stream={JSON.stringify(tr.home.stream)}>
-				<span class="hero__stream-text">{tr.home.stream[0]}</span><span class="hero__caret" aria-hidden="true"></span>
-			</span>
-		</h1>
+
+		<!-- Live prompt: a question types itself, the answer streams in as the headline -->
+		<div class="hero-live" data-hero-live data-prompts={JSON.stringify(prompts)}>
+			<div class="hero-prompt" aria-hidden="true">
+				<span class="hero-prompt__sign">&gt;</span>
+				<span class="hero-prompt__text" data-question>{first.q}</span>
+				<span class="hero-prompt__caret"></span>
+				<span class="hero-prompt__key">&#8629;</span>
+			</div>
+
+			<h1 class="hero-answer">
+				<span class="visually-hidden">Leunel Aquino — {tr.home.kicker}. </span>
+				<span class="hero-answer__text" data-answer>{first.a}</span><span class="hero-answer__dots" aria-hidden="true"><span></span><span></span><span></span></span><span class="hero__caret" aria-hidden="true"></span>
+			</h1>
+			<p class="visually-hidden" aria-live="polite" data-announce></p>
+
+			<a class="cmd hero-answer__cta" href={first.cta.href} data-cmd data-cta>
+				<span class="cmd__label" data-cta-label>{first.cta.label}</span>
+				<span class="cmd__key" aria-hidden="true"><span class="cmd__glyph">&#8629;</span></span>
+			</a>
+
+			<div class="hero-chips">
+				<p class="hero-chips__label">{tr.home.tryPrompt}</p>
+				<ul class="hero-chips__list">
+					{prompts.map((p, i) => (
+						<li>
+							<button
+								type="button"
+								class="hero-chip"
+								data-prompt={i}
+								aria-pressed={i === 0 ? 'true' : 'false'}
+							>
+								<span aria-hidden="true">&#8627;</span> {p.q}
+							</button>
+						</li>
+					))}
+				</ul>
+			</div>
+		</div>
 	</div>
 
 	<figure class="hero__visual">
@@ -33,7 +68,6 @@ const prefix = locale === 'en' ? '' : '/es';
 			<span class="hero__figure-touch">{tr.home.figureTouch}</span>
 		</figcaption>
 	</figure>
-
 </section>
 
 <section class="hero-intro container">
@@ -48,14 +82,42 @@ const prefix = locale === 'en' ? '' : '/es';
 </section>
 
 <script>
-	const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	type Prompt = { q: string; a: string; cta: { label: string; href: string } };
 
-	/* ── Second headline line streams in token by token, like an LLM ─── */
-	const stream = document.querySelector<HTMLElement>('[data-stream]');
-	const streamText = stream?.querySelector<HTMLElement>('.hero__stream-text');
-	if (stream && streamText && !reduceMotion) {
-		const phrases: string[] = JSON.parse(stream.dataset.stream ?? '[]');
-		const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+	const root = document.querySelector<HTMLElement>('[data-hero-live]');
+	if (root) {
+		const prompts: Prompt[] = JSON.parse(root.dataset.prompts ?? '[]');
+		const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		const $ = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
+		// Edit persistent text nodes in place rather than swapping textContent:
+		// a fresh text node is a new paint candidate, and a longer streamed answer
+		// would otherwise be reported as a later Largest Contentful Paint
+		const textNode = (el: HTMLElement) => {
+			if (!(el.firstChild instanceof Text)) el.replaceChildren(document.createTextNode(el.textContent ?? ''));
+			return el.firstChild as Text;
+		};
+		const question = textNode($('[data-question]'));
+		const answer = textNode($('[data-answer]'));
+		const announce = $('[data-announce]');
+		const heading = $('.hero-answer');
+		const cta = $<HTMLAnchorElement>('[data-cta]');
+		const ctaLabel = $('[data-cta-label]');
+		const chips = [...root.querySelectorAll<HTMLButtonElement>('[data-prompt]')];
+
+		let current = 0;
+		let run: AbortController | null = null;
+		let userDriven = false;
+
+		// Resolves after ms, or rejects as soon as this run is cancelled
+		const wait = (ms: number, signal: AbortSignal) =>
+			new Promise<void>((resolve, reject) => {
+				const id = setTimeout(resolve, ms);
+				signal.addEventListener('abort', () => {
+					clearTimeout(id);
+					reject(new DOMException('cancelled', 'AbortError'));
+				}, { once: true });
+			});
+
 		// Split into sub-word chunks of 1–4 characters to mimic tokenizer output
 		const tokenize = (s: string) => {
 			const out: string[] = [];
@@ -66,24 +128,100 @@ const prefix = locale === 'en' ? '' : '/es';
 			}
 			return out;
 		};
-		(async () => {
-			let i = 0;
-			await wait(2600);
-			for (;;) {
-				// Erase the current phrase
-				while (streamText.textContent) {
-					streamText.textContent = streamText.textContent.slice(0, -2);
-					await wait(22);
-				}
-				i = (i + 1) % phrases.length;
-				stream.classList.add('is-generating');
-				for (const tok of tokenize(phrases[i])) {
-					streamText.textContent += tok;
-					await wait(45 + Math.random() * 110);
-				}
-				stream.classList.remove('is-generating');
-				await wait(2800);
+
+		const setState = (state: '' | 'typing' | 'thinking' | 'generating') => {
+			root.dataset.state = state;
+		};
+
+		const setPressed = (i: number) =>
+			chips.forEach((c, j) => c.setAttribute('aria-pressed', String(i === j)));
+
+		const setCta = (p: Prompt) => {
+			cta.href = p.cta.href;
+			ctaLabel.textContent = p.cta.label;
+			// cmd-button.ts caches the label for its decode effect
+			ctaLabel.dataset.text = p.cta.label;
+		};
+
+		const showInstantly = (p: Prompt) => {
+			question.data = p.q;
+			answer.data = p.a;
+			setCta(p);
+			setState('');
+		};
+
+		async function play(i: number, signal: AbortSignal) {
+			const p = prompts[i];
+			current = i;
+			setPressed(i);
+
+			if (reduceMotion) {
+				showInstantly(p);
+				return;
 			}
-		})();
+
+			// 1 · type the question
+			setState('typing');
+			heading.classList.add('is-pending');
+			question.data = '';
+			for (const ch of p.q) {
+				question.data += ch;
+				await wait(35 + Math.random() * 45, signal);
+			}
+			await wait(260, signal);
+
+			// 2 · "thinking"
+			answer.data = '';
+			setState('thinking');
+			await wait(650, signal);
+
+			// 3 · stream the answer token by token
+			setState('generating');
+			for (const tok of tokenize(p.a)) {
+				answer.data += tok;
+				await wait(28 + Math.random() * 70, signal);
+			}
+			heading.classList.remove('is-pending');
+			setCta(p);
+			setState('');
+		}
+
+		async function start(i: number) {
+			run?.abort();
+			const controller = new AbortController();
+			run = controller;
+			try {
+				await play(i, controller.signal);
+				// Idle loop: keep cycling until a visitor picks a prompt
+				while (!userDriven) {
+					await wait(7000, controller.signal);
+					await play((current + 1) % prompts.length, controller.signal);
+				}
+			} catch (e) {
+				if ((e as DOMException).name !== 'AbortError') throw e;
+			}
+		}
+
+		chips.forEach((chip) =>
+			chip.addEventListener('click', () => {
+				userDriven = true;
+				const i = Number(chip.dataset.prompt);
+				const p = prompts[i];
+				announce.textContent = `${p.q} — ${p.a}`;
+				start(i);
+			})
+		);
+
+		// The first answer is already rendered; the loop starts on the next prompt
+		if (!reduceMotion) {
+			const begin = () => {
+				const controller = new AbortController();
+				run = controller;
+				wait(7000, controller.signal)
+					.then(() => start(1))
+					.catch(() => {});
+			};
+			begin();
+		}
 	}
 </script>
