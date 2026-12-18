@@ -22,7 +22,7 @@ export const translations = {
 			prompts: [
 				{
 					q: 'What do you build?',
-					a: 'Agents that act on your data, RAG that answers from your documents, and the engineering to ship them.',
+					a: 'I build AI agents and RAG systems that work in production.',
 					cta: { label: 'See projects', href: '/projects/' },
 				},
 				{
@@ -118,7 +118,7 @@ export const translations = {
 			prompts: [
 				{
 					q: '¿Qué construyes?',
-					a: 'Agentes que actúan sobre tus datos, RAG que responde desde tus documentos y la ingeniería para llevarlos a producción.',
+					a: 'Construyo agentes de IA y sistemas RAG que funcionan en producción.',
 					cta: { label: 'Ver proyectos', href: '/projects/' },
 				},
 				{
