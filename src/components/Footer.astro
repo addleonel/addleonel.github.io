@@ -19,6 +19,7 @@ const copy = {
 		edition: 'Edition',
 		socials: 'Socials',
 		back: 'Back to top',
+		navigate: 'Navigate',
 	},
 	es: {
 		index: '(∞) Lo que sigue',
@@ -31,6 +32,7 @@ const copy = {
 		edition: 'Edición',
 		socials: 'Redes',
 		back: 'Volver arriba',
+		navigate: 'Navegar',
 	},
 }[locale];
 
@@ -101,7 +103,7 @@ const socials = [
 				<p data-footer-time>Lima, GMT−5</p>
 			</div>
 			<div>
-				<p class="footer__label">Leunel</p>
+				<p class="footer__label">{copy.navigate}</p>
 				<a href="#mainNav">{copy.back} &uarr;</a>
 			</div>
 		</div>
@@ -118,12 +120,6 @@ const socials = [
 				))}
 			</ul>
 		</div>
-	</div>
-
-	<!-- Ghost wordmark; a spotlight under the cursor fills it in -->
-	<div class="footer__wordmark" aria-hidden="true" data-spotlight>
-		<span class="footer__wordmark-outline">leunel</span>
-		<span class="footer__wordmark-fill">leunel</span>
 	</div>
 </footer>
 
@@ -169,14 +165,4 @@ const socials = [
 		tick();
 		setInterval(tick, 30_000);
 	}
-
-	// Spotlight position follows the pointer over the wordmark
-	const wordmark = document.querySelector<HTMLElement>('[data-spotlight]');
-	wordmark?.addEventListener('pointermove', (e) => {
-		const r = wordmark.getBoundingClientRect();
-		wordmark.style.setProperty('--spot-x', `${e.clientX - r.left}px`);
-		wordmark.style.setProperty('--spot-y', `${e.clientY - r.top}px`);
-		wordmark.classList.add('is-lit');
-	});
-	wordmark?.addEventListener('pointerleave', () => wordmark.classList.remove('is-lit'));
 </script>
