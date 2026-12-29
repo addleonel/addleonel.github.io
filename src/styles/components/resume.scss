@@ -132,6 +132,19 @@
 	}
 }
 
+.resume-item__link {
+	transition: color 0.2s ease;
+
+	&:hover {
+		color: var(--fg);
+	}
+}
+
+.resume-item__desc {
+	margin: 0;
+	font-size: var(--text-body);
+}
+
 .resume-certs {
 	list-style: none;
 
