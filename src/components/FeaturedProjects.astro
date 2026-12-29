@@ -10,10 +10,14 @@ interface Props {
 const { locale } = Astro.props;
 const tr = t(locale);
 const prefix = locale === 'en' ? '' : '/es';
-const viewLabel = locale === 'es' ? 'Ver en GitHub' : 'View on GitHub';
+// Projects live either on GitHub or on their own site
+const viewLabel = (url: string) =>
+	url.startsWith('https://github.com/')
+		? locale === 'es' ? 'Ver en GitHub' : 'View on GitHub'
+		: locale === 'es' ? 'Visitar sitio' : 'Visit site';
 
 // Curated set shown on the home page
-const featuredNames = ['ventas.ai', 'yomismo.ia'];
+const featuredNames = ['Governy', 'ventas.ai', 'yomismo.ia'];
 const featured = featuredNames
 	.map((name) => projects.find((p) => p.name === name))
 	.filter((p): p is NonNullable<typeof p> => Boolean(p));
@@ -41,7 +45,7 @@ const featured = featuredNames
 								{p.tech.map((tech) => <li>{tech}</li>)}
 							</ul>
 							<a class="pill" href={p.url} target="_blank" rel="noopener noreferrer" tabindex="-1">
-								{viewLabel} <span aria-hidden="true">&rarr;</span>
+								{viewLabel(p.url)} <span aria-hidden="true">&rarr;</span>
 							</a>
 						</div>
 						<a class="work-item__media" href={p.url} target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">

@@ -37,6 +37,7 @@ export interface ResumeContent {
 		profile: string;
 		skills: string;
 		experience: string;
+		projects: string;
 		education: string;
 		languages: string;
 		certifications: string;
@@ -58,15 +59,16 @@ export const resume: Record<Locale, ResumeContent> = {
 			profile: 'Professional Profile',
 			skills: 'Technical Skills',
 			experience: 'Experience',
+			projects: 'Featured Projects',
 			education: 'Education',
 			languages: 'Languages',
 			certifications: 'Certifications',
 		},
 		profile:
-			'Software developer and Industrial Engineering student with experience in Data Science and Artificial Intelligence. I design and build RAG systems and intelligent agents. I have a solid foundation in web development and data science fundamentals, complemented by recent training in LLMs and Reinforcement Learning at the National University of Engineering (UNI).',
+			'Software developer and Industrial Engineering student with experience in Data Science and Artificial Intelligence. I design and build RAG systems and intelligent agents. I have a solid foundation in web development and data science fundamentals, complemented by training in LLMs and Reinforcement Learning.',
 		skills: [
 			{ label: 'Languages', items: 'Python, JavaScript, TypeScript, C/C++, SQL' },
-			{ label: 'AI / Data', items: 'Machine Learning, Pandas, NumPy, Matplotlib, OpenAI/DeepSeek API, Jupyter, Power BI' },
+			{ label: 'AI / Data', items: 'Machine Learning, Computer Vision, Pandas, NumPy, Matplotlib, OpenAI/DeepSeek API, Jupyter, Power BI' },
 			{ label: 'Generative AI / LLM', items: 'Transformers, RAG & Hybrid-RAG, embeddings, vector databases, fine-tuning, agents (LangChain, n8n), Ollama, context engineering' },
 			{ label: 'Backend / Web', items: 'Django, Flask, Django REST, REST APIs, PostgreSQL, Astro, Next.js' },
 			{ label: 'Frontend', items: 'React, JavaScript, HTML, CSS' },
@@ -119,23 +121,24 @@ export const resume: Record<Locale, ResumeContent> = {
 		],
 	},
 	es: {
-		name: 'Leunel Aquino Davila',
-		headline: 'Desarrollador de Software · Ingeniería Industrial · Ciencia de Datos & IA',
+		name: 'Leunel Aquino Dávila',
+		headline: 'Desarrollador de software · Ingeniería Industrial · Data Science e IA',
 		location: 'Perú',
 		sections: {
 			profile: 'Perfil Profesional',
 			skills: 'Habilidades Técnicas',
 			experience: 'Experiencia',
+			projects: 'Proyectos Destacados',
 			education: 'Educación',
 			languages: 'Idiomas',
 			certifications: 'Certificaciones',
 		},
 		profile:
-			'Desarrollador de software y estudiante de Ingeniería Industrial con experiencia en Ciencia de Datos e Inteligencia Artificial. Diseño y construyo sistemas RAG y agentes inteligentes. Tengo una base sólida en desarrollo web y fundamentos de ciencia de datos, complementada con formación reciente en LLMs y Aprendizaje por Refuerzo en la Universidad Nacional de Ingeniería (UNI).',
+			'Desarrollador de software y estudiante de Ingeniería Industrial con experiencia en Data Science e Inteligencia Artificial. Diseño y desarrollo sistemas RAG y agentes inteligentes. Cuento con una sólida base en desarrollo web y en fundamentos de ciencia de datos, complementada con formación en LLMs y Reinforcement Learning.',
 		skills: [
 			{ label: 'Lenguajes', items: 'Python, JavaScript, TypeScript, C/C++, SQL' },
-			{ label: 'IA / Datos', items: 'Machine Learning, Pandas, NumPy, Matplotlib, API OpenAI/DeepSeek, Jupyter, Power BI' },
-			{ label: 'IA Generativa / LLM', items: 'Transformers, RAG e Hybrid-RAG, embeddings, bases de datos vectoriales, fine-tuning, agentes (LangChain, n8n), Ollama, context engineering' },
+			{ label: 'IA / Datos', items: 'Machine Learning, Computer Vision, Pandas, NumPy, Matplotlib, OpenAI/DeepSeek API, Jupyter, Power BI' },
+			{ label: 'IA Generativa / LLM', items: 'Transformers, RAG e Hybrid-RAG, embeddings, bases vectoriales, fine-tuning, agentes (LangChain, n8n), Ollama, context engineering' },
 			{ label: 'Backend / Web', items: 'Django, Flask, Django REST, APIs REST, PostgreSQL, Astro, Next.js' },
 			{ label: 'Frontend', items: 'React, JavaScript, HTML, CSS' },
 			{ label: 'Herramientas', items: 'Git, GitHub, Linux, Arduino / IoT' },
@@ -143,21 +146,21 @@ export const resume: Record<Locale, ResumeContent> = {
 		],
 		experience: [
 			{
-				role: 'Desarrollador de Software — Freelance / Proyectos Personales',
+				role: 'Desarrollador de Software — Freelance / Proyectos propios',
 				meta: 'Perú · 2021 – Actualidad',
 				tags: 'Python · Inteligencia Artificial · Desarrollo Web',
 				points: [
 					'Diseño y desarrollo de aplicaciones en Python, integrando modelos de IA y visión por computadora.',
-					'Construcción de dashboards analíticos que procesan datos de ventas y generan resúmenes ejecutivos automáticos con LLMs.',
-					'Implementación de sistemas de reconocimiento automático de placas (ANPR) combinando visión por computadora, OCR e integración con Arduino.',
+					'Construcción de dashboards analíticos que procesan datos de ventas y generan resúmenes ejecutivos automáticos mediante LLMs.',
+					'Implementación de sistemas de reconocimiento de placas vehiculares (ANPR) combinando visión por computadora, OCR e integración con Arduino.',
 				],
 			},
 			{
-				role: 'Participante en el Hackathon de Innovación de la Región Norte',
+				role: 'Participante en Hackathon de Innovación de la Región Norte',
 				meta: 'Perú · 2023',
 				tags: 'IoT · Tecnologías Inmersivas y Móviles — Universidad de Piura (UDEP)',
 				points: [
-					'Participé en un reto de innovación tecnológica organizado por la Universidad de Piura (UDEP), desarrollando soluciones en torno a IoT, tecnologías inmersivas y desarrollo móvil.',
+					'Participación en reto de innovación tecnológica organizado por la Universidad de Piura (UDEP), desarrollando soluciones en torno a IoT, tecnologías inmersivas y desarrollo móvil.',
 				],
 			},
 		],
@@ -173,15 +176,15 @@ export const resume: Record<Locale, ResumeContent> = {
 			{ name: 'Inglés', level: 'Intermedio' },
 		],
 		certifications: [
-			{ title: 'Introducción a Transformers, LLMs y Aprendizaje por Refuerzo', place: 'Universidad Nacional de Ingeniería (UNI)', year: '2026' },
+			{ title: 'Introducción a Transformers, LLM y Reinforcement Learning', place: 'Universidad Nacional de Ingeniería (UNI)', year: '2026' },
 			{ title: 'Grandes Modelos de Lenguaje (LLMs): Construyendo un Agente Inteligente', place: 'Universidad Nacional de Ingeniería (UNI)', year: '2026' },
-			{ title: 'Introducción a Business Intelligence con Power BI', place: 'MayuGo', year: '2025' },
+			{ title: 'Introducción al Business Intelligence con Power BI', place: 'MayuGo', year: '2025' },
 			{ title: 'Curso de React.js', place: 'Platzi', year: '2024' },
 			{ title: 'Frontend Developer', place: 'Platzi (Escuela de JavaScript)', year: '2021' },
 			{ title: 'Curso Práctico de JavaScript', place: 'Platzi', year: '2021' },
 			{ title: 'Python Intermedio: Comprehensions, Lambdas y Manejo de Errores', place: 'Platzi', year: '2021' },
 			{ title: 'Análisis de Negocios para Ciencia de Datos', place: 'Platzi', year: '2021' },
-			{ title: 'Algoritmos y Estructuras de Datos en JavaScript (Legacy)', place: 'freeCodeCamp', year: '2021' },
+			{ title: 'Legacy JavaScript Algorithms and Data Structures', place: 'freeCodeCamp', year: '2021' },
 			{ title: 'Hacking Ético Gamificado', place: 'Academia Hacker Mentor', year: '2024' },
 			{ title: 'Google: IA Práctica para Marketing', place: 'Santander Open Academy', year: '2025' },
 		],
@@ -199,6 +202,17 @@ export interface Project {
 }
 
 export const projects: Project[] = [
+	{
+		name: 'Governy',
+		tagline: { en: 'AI specialists for public administration', es: 'Especialistas de IA para la gestión pública' },
+		description: {
+			en: 'Platform of AI agents specialized by area of Peruvian public administration, which query official sources, cite the applicable regulations and draft documents exportable to Word and PDF. Available on the web and as a Windows desktop application that works with the user’s own files.',
+			es: 'Plataforma de agentes de IA especializados por área de la administración pública peruana, que consultan fuentes oficiales, citan la norma aplicable y redactan documentos exportables a Word y PDF. Disponible en versión web y en aplicación de escritorio para Windows, que trabaja con los archivos del usuario.',
+		},
+		tech: ['Next.js', 'React', 'Supabase', 'Vercel'],
+		url: 'https://www.governy.ai/',
+		image: '/projects/governy.webp',
+	},
 	{
 		name: 'ventas.ai',
 		tagline: { en: 'AI-powered sales analyzer', es: 'Analizador de ventas con IA' },

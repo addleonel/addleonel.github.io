@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import profilePhoto from '../assets/profile.webp';
-import { resume } from '../data/resume';
+import { projects, resume } from '../data/resume';
 import type { Locale } from '../i18n/utils';
 import '../styles/components/resume.scss';
 
@@ -52,6 +52,22 @@ const r = resume[locale];
 				<ul class="resume-item__points">
 					{exp.points.map((p) => <li>{p}</li>)}
 				</ul>
+			</div>
+		))}
+	</div>
+
+	<div class="resume-section">
+		<h4 class="resume-section__title">{r.sections.projects}</h4>
+		{projects.map((p) => (
+			<div class="resume-item">
+				<div class="resume-item__head">
+					<span class="resume-item__role">{p.name} — {p.tagline[locale]}</span>
+					<a class="resume-item__meta resume-item__link" href={p.url} target="_blank" rel="noopener noreferrer">
+						{p.url.replace(/^https:\/\/(www\.)?|\/$/g, '')} <span aria-hidden="true">&#8599;</span>
+					</a>
+				</div>
+				<p class="resume-item__tags">{p.tech.join(' · ')}</p>
+				<p class="resume-item__desc">{p.description[locale]}</p>
 			</div>
 		))}
 	</div>
