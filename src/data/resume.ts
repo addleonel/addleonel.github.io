@@ -200,6 +200,17 @@ export interface Project {
 
 export const projects: Project[] = [
 	{
+		name: 'Governy',
+		tagline: { en: 'AI specialists for public administration', es: 'Especialistas de IA para la gestión pública' },
+		description: {
+			en: 'AI platform for Peru’s public administration. Its specialists check the official source, cite the regulation and draft the document.',
+			es: 'Plataforma de IA para la administración pública peruana. Sus especialistas consultan la fuente oficial, citan la norma y redactan el documento.',
+		},
+		tech: ['Chat', 'Studio', 'Desktop', 'ToolPublic'],
+		url: 'https://www.governy.ai/',
+		image: '/projects/governy.webp',
+	},
+	{
 		name: 'ventas.ai',
 		tagline: { en: 'AI-powered sales analyzer', es: 'Analizador de ventas con IA' },
 		description: {

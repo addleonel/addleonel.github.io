@@ -26,6 +26,34 @@ En una oficina pública, buena parte del día se va en buscar la cifra al día, 
 
 Pronto llegan **Rimay** (contrataciones del Estado) y **Hatun** (inversión pública).
 
+## Los productos
+
+Una sola cuenta sirve para todos.
+
+### Chat
+
+Haces la consulta y recibes la respuesta con su fuente, o el informe completo.
+
+<img src="/posts/governy-chat.webp" alt="Governy Chat responde una consulta de ejecución presupuestal con una tabla, un gráfico y un informe" width="1064" height="691" loading="lazy" decoding="async" />
+
+### Studio
+
+Reúne los archivos de tu proyecto con el especialista al lado. Lee Excel, Word y PDF.
+
+<img src="/posts/governy-studio.webp" alt="Governy Studio con la carpeta del proyecto, la conversación y el informe técnico" width="1064" height="679" loading="lazy" decoding="async" />
+
+### Desktop
+
+Lo mismo en Windows, con las carpetas de tu computadora. Pide permiso antes de guardar un archivo.
+
+<img src="/posts/governy-desktop.webp" alt="Governy Desktop pide aprobación para guardar un informe en la carpeta" width="1064" height="679" loading="lazy" decoding="async" />
+
+### ToolPublic
+
+Tableros con indicadores, metas y semáforos, que se publican con un enlace. Las cifras de la captura son de ejemplo.
+
+<img src="/posts/governy-toolpublic.webp" alt="Tablero de ToolPublic con presupuesto, avance y metas por gerencia" width="1064" height="666" loading="lazy" decoding="async" />
+
 ## Ninguna cifra sin su fuente
 
 Cada cifra indica de dónde salió y cada afirmación legal cita su norma y su artículo. Si un dato aún no está publicado, Governy lo avisa. La IA puede equivocarse, por eso el resultado es un borrador: la revisión y la firma son de la persona.
